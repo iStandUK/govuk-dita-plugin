@@ -553,6 +553,14 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
         <equals arg1="${govuk.dcat}" arg2="no"/>
       </or></not></condition>
     </fail>
+    <!-- Page addresses without the output extension (#212), for a host that serves them -->
+    <property name="govuk.site.extensionless" value="no"/>
+    <fail message="govuk.site.extensionless must be 'yes' or 'no', was: ${govuk.site.extensionless}">
+      <condition><not><or>
+        <equals arg1="${govuk.site.extensionless}" arg2="yes"/>
+        <equals arg1="${govuk.site.extensionless}" arg2="no"/>
+      </or></not></condition>
+    </fail>
     <!-- SKOS vocabularies (#103): their own switch, apart from the catalogue, because a glossary
          site wants vocabularies without declaring any asset -->
     <property name="govuk.skos" value="no"/>
@@ -810,6 +818,7 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
       <param name="GOVUK-DCAT" expression="${govuk.dcat}"/>
       <param name="GOVUK-SKOS" expression="${govuk.skos}"/>
       <param name="GOVUK-SKOS-KEYWORDS" expression="${govuk.skos.keywords}"/>
+      <param name="GOVUK-SITE-EXTENSIONLESS" expression="${govuk.site.extensionless}"/>
       <param name="GOVUK-CONTACT-EMAIL" expression="${govuk.contact.email}" if:set="govuk.contact.email"/>
       <param name="GOVUK-METADATA" expression="${govuk.metadata}"/>
       <param name="GOVUK-METADATA-PERSONS" expression="${govuk.metadata.persons}"/>

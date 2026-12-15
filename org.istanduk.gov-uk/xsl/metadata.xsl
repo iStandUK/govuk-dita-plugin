@@ -47,6 +47,9 @@ the once-per-build checks).
   <xsl:param name="GOVUK-SKOS" select="'no'"/>
   <!-- alt | hidden | no (#294, D-32): what a concept's keywords are in a vocabulary -->
   <xsl:param name="GOVUK-SKOS-KEYWORDS" select="'alt'"/>
+  <!-- no | yes (#212): page addresses are written without the output extension, for hosts
+       that serve a page at its address without it and redirect the address with it -->
+  <xsl:param name="GOVUK-SITE-EXTENSIONLESS" select="'no'"/>
   <xsl:param name="GOVUK-DATES" select="'no'"/>
   <xsl:param name="GOVUK-BRANDING" select="'neutral'"/>
   <xsl:param name="GOVUK-SERVICE-NAME" select="''"/>
@@ -265,11 +268,31 @@ the once-per-build checks).
     <xsl:sequence select="if ($govuk-md-base ne '' and $path ne '') then concat($govuk-md-base, $path) else ''"/>
   </xsl:function>
 
+  <!-- A page's address under the site root (#212). The file name is unchanged and so are
+       the relative links between pages; only the address a page is known by changes, and
+       only with govuk.site.extensionless=yes: the output extension is dropped, and the home
+       page is the site root. A file that is not a page (a vocabulary, an image) keeps its
+       name, and so does not come through here. -->
+  <xsl:function name="govuk:md-page-path" as="xs:string">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:sequence select="if ($GOVUK-SITE-EXTENSIONLESS ne 'yes') then $path
+                          else if ($path = concat('index', $OUTEXT)) then ''
+                          else if ($path ne $OUTEXT and ends-with($path, $OUTEXT))
+                          then substring($path, 1, string-length($path) - string-length($OUTEXT))
+                          else $path"/>
+  </xsl:function>
+
+  <!-- The absolute address of a page, or '' when there is no site URL (md-id's rule) -->
+  <xsl:function name="govuk:md-page-id" as="xs:string">
+    <xsl:param name="path" as="xs:string"/>
+    <xsl:sequence select="if ($govuk-md-base ne '' and $path ne '') then concat($govuk-md-base, govuk:md-page-path($path)) else ''"/>
+  </xsl:function>
+
   <!-- A record that stands for a related page: its address and title -->
   <xsl:function name="govuk:md-ref-record" as="element(govuk:record)">
     <xsl:param name="ref" as="element()"/>
     <govuk:record kind="page">
-      <xsl:variable name="id" select="govuk:md-id(govuk:md-ref-path($ref))"/>
+      <xsl:variable name="id" select="govuk:md-page-id(govuk:md-ref-path($ref))"/>
       <xsl:if test="$id ne ''">
         <xsl:attribute name="id" select="$id"/>
       </xsl:if>
@@ -466,8 +489,8 @@ the once-per-build checks).
                            (: a data asset's landing page is about the asset (#122) :)
                            if ($role = 'topic') then $govuk-md-assets[@path = $path] else ())"/>
     <govuk:record kind="page" role="{$role}" path="{$path}">
-      <xsl:if test="govuk:md-id($path) ne ''">
-        <xsl:attribute name="id" select="govuk:md-id($path)"/>
+      <xsl:if test="govuk:md-page-id($path) ne ''">
+        <xsl:attribute name="id" select="govuk:md-page-id($path)"/>
       </xsl:if>
       <xsl:sequence select="$own"/>
       <xsl:sequence select="$govuk-md-publication/govuk:p[not(@term = ($govuk-md-own-terms, $own/@term))]"/>

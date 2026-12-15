@@ -215,11 +215,11 @@ map transformation with the plugin's values.
       <xsl:variable name="base" as="xs:string" select="$govuk-site-base"/>
       <xsl:result-document href="sitemap.xml" format="govuk-sitemap">
         <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-          <url><loc><xsl:value-of select="concat($base, 'index', $OUTEXT)"/></loc></url>
+          <url><loc><xsl:value-of select="concat($base, govuk:md-page-path(concat('index', $OUTEXT)))"/></loc></url>
           <xsl:for-each-group select="govuk:print-topicrefs($govuk-norm-map[1])"
                               group-by="govuk:print-page(govuk:print-file(.))">
             <url>
-              <loc><xsl:value-of select="concat($base, current-grouping-key())"/></loc>
+              <loc><xsl:value-of select="concat($base, govuk:md-page-path(current-grouping-key()))"/></loc>
               <xsl:if test="$GOVUK-DATES ne 'no'">
                 <xsl:variable name="uri" select="resolve-uri(govuk:print-file(.), $govuk-map-base)"/>
                 <xsl:if test="doc-available($uri)">
@@ -232,10 +232,10 @@ map transformation with the plugin's values.
               </xsl:if>
             </url>
           </xsl:for-each-group>
-          <xsl:if test="exists($govuk-gloss)"><url><loc><xsl:value-of select="concat($base, 'glossary.html')"/></loc></url></xsl:if>
-          <xsl:if test="exists($govuk-ix)"><url><loc><xsl:value-of select="concat($base, 'index-page.html')"/></loc></url></xsl:if>
-          <xsl:if test="exists($govuk-figs)"><url><loc><xsl:value-of select="concat($base, 'figurelist.html')"/></loc></url></xsl:if>
-          <xsl:if test="exists($govuk-tables)"><url><loc><xsl:value-of select="concat($base, 'tablelist.html')"/></loc></url></xsl:if>
+          <xsl:if test="exists($govuk-gloss)"><url><loc><xsl:value-of select="concat($base, govuk:md-page-path('glossary.html'))"/></loc></url></xsl:if>
+          <xsl:if test="exists($govuk-ix)"><url><loc><xsl:value-of select="concat($base, govuk:md-page-path('index-page.html'))"/></loc></url></xsl:if>
+          <xsl:if test="exists($govuk-figs)"><url><loc><xsl:value-of select="concat($base, govuk:md-page-path('figurelist.html'))"/></loc></url></xsl:if>
+          <xsl:if test="exists($govuk-tables)"><url><loc><xsl:value-of select="concat($base, govuk:md-page-path('tablelist.html'))"/></loc></url></xsl:if>
         </urlset>
       </xsl:result-document>
     </xsl:if>
@@ -290,7 +290,7 @@ map transformation with the plugin's values.
             <xsl:variable name="title"><xsl:apply-templates select="." mode="get-navtitle"/></xsl:variable>
             <xsl:call-template name="govuk-llms-item">
               <xsl:with-param name="title" select="normalize-space($title)"/>
-              <xsl:with-param name="page" select="govuk:print-page(govuk:print-file(.))"/>
+              <xsl:with-param name="page" select="govuk:md-page-path(govuk:print-page(govuk:print-file(.)))"/>
               <xsl:with-param name="description" select="dita-ot:govuk-desc(.)"
                               xmlns:dita-ot="http://dita-ot.sourceforge.net/ns/201007/dita-ot"/>
             </xsl:call-template>
@@ -328,7 +328,7 @@ map transformation with the plugin's values.
                                               'figurelist': 'govuk-dita.figures', 'tablelist': 'govuk-dita.tables'}($page)"/>
                 </xsl:call-template>
               </xsl:with-param>
-              <xsl:with-param name="page" select="concat($page, '.html')"/>
+              <xsl:with-param name="page" select="govuk:md-page-path(concat($page, '.html'))"/>
               <xsl:with-param name="description" select="''"/>
             </xsl:call-template>
           </xsl:for-each>

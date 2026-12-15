@@ -742,3 +742,30 @@ maintainer joins, the `dev` ruleset can require a review without any other chang
 - #299 becomes a paragraph of the manual. **Revisit** if a publisher needs the PDF to carry its vocabulary.
 - Status is four words in the `skos` and `adms` tables. They are stated in `data`; only `retired` is also read from `outputclass` and `importance`, and only that demotes a page in search (D-18).
 - How a page's `@id` and its concept's `@id` relate, now that they can be the same address, is settled in #263 and recorded in design 14 §18.
+
+## D-33 · Page addresses without the extension are a parameter, written once, in the page path
+
+**Date:** 2026-12-15. Issue [#212](https://github.com/iStandUK/govuk-dita-plugin/issues/212), from a publisher on Azure Static Web Apps, which serves `/concept/care_plan` from `concept/care_plan.html` and answers the address with the extension with a redirect. The plugin wrote `.html` in every address it tells another site: the canonical link, `og:url`, the previous and next links, the JSON-LD, `sitemap.xml`. The one a search engine was told to index was never the one the host served.
+
+**Options:**
+
+- **Who decides:** (a) a parameter, off by default; (b) always extensionless; (c) always as built.
+- **Where the change is made:** (d) once, in the function that turns a page path into an address, so that every writer follows; (e) in each writer.
+- **The relative links between pages:** (f) unchanged; (g) extensionless too.
+- **The home page:** (h) the site root; (i) `index`, as the host redirects it.
+
+**Decision:** (a), (d), (f) and (h).
+
+**Rationale:**
+
+- **(a) over (b) and (c).** On a host that does not serve clean addresses every canonical would become one that does not exist, and a search engine told to index it would index a 404. The plugin cannot know the host, so the publisher says. Off by default keeps every existing site as it is: a build with the parameter unset is byte-identical to a build before it existed.
+- **(d) over (e).** Design 14 §5: rules are applied once, in the harvest. A page's address is made in `govuk:md-page-path`, and the page record, a related page's record (previous, next, parent), a concept's page and the sitemap and `llms.txt` ask it. A new writer that asks it follows without being told.
+- **(f) over (g).** The relative links are how the site works from a file system, in a preview and on a host with no clean addresses. Dropping the extension there would break all three for no gain: a reader's browser follows a redirect, a search engine reads the canonical.
+- **(h) over (i).** The host redirects `index` to the root, so the root is the address that is served.
+
+**Consequences:**
+
+- `govuk.site.extensionless` = `no` (default) | `yes`. It does nothing without `govuk.site.url`, since without it no address is written. A file that is not a page, such as a vocabulary or an image, keeps its name and its extension: only `govuk:md-page-path` drops one, and only from a page.
+- The address of a page, and with it the IRI of a glossary scheme and of a concept whose address is its page's (D-32), changes with the parameter. A vocabulary that others cite should state its addresses, as the manual already says.
+- `check_metadata.py` takes `--extensionless`, and CI builds the metadata fixture both ways.
+- Not decided here: a host that serves a directory's `index` at the directory (`concept/` for `concept/index.html`) is not told; only the home page is the root.

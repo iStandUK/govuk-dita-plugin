@@ -178,7 +178,7 @@ The declaration is the publisher's statement and is never inferred.
     <xsl:param name="ref" as="element()"/>
     <xsl:variable name="topicmeta" select="$ref/*[contains(@class, ' map/topicmeta ')]"/>
     <xsl:variable name="landing" select="govuk:md-landing($ref)"/>
-    <xsl:variable name="landing-id" select="govuk:md-id(govuk:md-ref-path($landing))"/>
+    <xsl:variable name="landing-id" select="govuk:md-page-id(govuk:md-ref-path($landing))"/>
     <xsl:variable name="data" select="govuk:md-data($topicmeta)[not(@term = 'rdf:type')]"/>
     <!-- a stated identifier that is an address is the asset's own (D-26); else its landing page -->
     <xsl:variable name="stated" select="($data[@term = 'dct:identifier']/@value[matches(., '^(https?://|urn:)[^\s]+$')])[1]"/>

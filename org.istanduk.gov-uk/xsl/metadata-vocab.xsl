@@ -63,7 +63,7 @@ in metadata-terms.xsl.
     <xsl:variable name="ref" as="element()?"
                   select="(key('govuk-md-page-by-topic', string(base-uri($entry)), root($govuk-md-map))
                            [$entry is root($entry)/*])[1]"/>
-    <xsl:sequence select="if (exists($ref)) then govuk:md-id(govuk:md-ref-path($ref)) else ''"/>
+    <xsl:sequence select="if (exists($ref)) then govuk:md-page-id(govuk:md-ref-path($ref)) else ''"/>
   </xsl:function>
 
   <!-- The address of every glossary entry, in the order of $govuk-gloss-sources -->
@@ -73,7 +73,7 @@ in metadata-terms.xsl.
       <xsl:variable name="stated" select="govuk:md-stated-iri($entry/*[contains(@class, ' topic/prolog ')])"/>
       <xsl:variable name="page" select="govuk:md-entry-page($entry)"/>
       <xsl:sequence select="($stated[. ne ''], $page[. ne ''],
-                             concat($govuk-md-base, 'glossary.html#', $govuk-gloss-anchors[current()]))[1]"/>
+                             concat(govuk:md-page-id('glossary.html'), '#', $govuk-gloss-anchors[current()]))[1]"/>
     </xsl:for-each>
   </xsl:variable>
 
@@ -342,7 +342,7 @@ in metadata-terms.xsl.
       <xsl:if test="govuk:md-is-concept($topic, $ref)">
         <xsl:variable name="decl" select="govuk:md-scheme-decl($ref)"/>
         <xsl:variable name="id" select="govuk:md-concept-id($topic, $ref)"/>
-        <xsl:variable name="page" select="govuk:md-id(govuk:md-ref-path($ref))"/>
+        <xsl:variable name="page" select="govuk:md-page-id(govuk:md-ref-path($ref))"/>
         <xsl:variable name="properties" select="govuk:md-concept-properties($topic, $ref)"/>
         <govuk:concept id="{$id}" decl="{if (exists($decl)) then generate-id($decl) else ''}"
                        src="{concat(base-uri($topic), '#', $topic/@id)}" uri="{base-uri($topic)}"
@@ -421,7 +421,7 @@ in metadata-terms.xsl.
           <xsl:variable name="id" select="govuk:md-decl-id($decl)"/>
           <xsl:variable name="is-map" select="contains($decl/@class, ' map/map ')"/>
           <xsl:variable name="meta" select="$decl/*[contains(@class, ' map/topicmeta ')]"/>
-          <xsl:variable name="page" select="if ($is-map) then $govuk-md-base else govuk:md-id(govuk:md-ref-path($decl))"/>
+          <xsl:variable name="page" select="if ($is-map) then $govuk-md-base else govuk:md-page-id(govuk:md-ref-path($decl))"/>
           <xsl:variable name="hierarchy" as="xs:boolean"
                         select="some $c in $concepts satisfies exists(govuk:md-concept-related($c, 'broader', 'narrower'))"/>
           <govuk:record kind="scheme" id="{$id}" stem="{govuk:md-decl-stem($decl)}">
@@ -483,7 +483,7 @@ in metadata-terms.xsl.
 
   <xsl:variable name="govuk-md-source-vocab" as="element(govuk:record)*">
     <xsl:if test="$govuk-md-base ne ''">
-      <xsl:variable name="glossary-id" select="concat($govuk-md-base, 'glossary.html')"/>
+      <xsl:variable name="glossary-id" select="govuk:md-page-id('glossary.html')"/>
       <!-- the generated glossary: every entry, each in the scheme of its own file -->
       <xsl:if test="exists($govuk-gloss-sources)">
         <govuk:record kind="scheme" id="{$glossary-id}" stem="glossary">
