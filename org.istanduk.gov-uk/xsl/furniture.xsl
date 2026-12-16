@@ -351,11 +351,17 @@ template, the cover, and the generated utility pages.
     </xsl:if>
   </xsl:template>
 
-  <!-- Publisher favicon link (FR-T3, #49). The file is copied to govuk/ by the
-       build; here we link it by its basename with a type from the extension. -->
+  <!-- Publisher icon links (FR-T3, #49, #270): the favicon and the home-screen
+       icon. Each file is copied to govuk/ by the build; here it is linked by its
+       basename, the favicon with a type from the extension. -->
   <xsl:template name="govuk-favicon-link">
     <xsl:param name="prefix" as="xs:string" select="''"/>
     <xsl:param name="favicon" as="xs:string" select="''"/>
+    <xsl:param name="touch-icon" as="xs:string" select="''"/>
+    <xsl:if test="normalize-space($touch-icon)">
+      <link rel="apple-touch-icon"
+            href="{concat($prefix, 'govuk/', encode-for-uri(normalize-space($touch-icon)))}"/>
+    </xsl:if>
     <xsl:if test="normalize-space($favicon)">
       <xsl:variable name="ext" select="lower-case(tokenize(normalize-space($favicon), '\.')[last()])"/>
       <link rel="icon" href="{concat($prefix, 'govuk/', normalize-space($favicon))}">

@@ -28,6 +28,7 @@ element-level typography.
   <xsl:param name="GOVUK-FEEDBACK-URL" select="''"/>
   <xsl:param name="GOVUK-SERVICE-URL" select="''"/>
   <xsl:param name="GOVUK-FAVICON" select="''"/>
+  <xsl:param name="GOVUK-TOUCH-ICON" select="''"/>
   <xsl:param name="GOVUK-FOOTER-LINKS" select="''"/>
   <xsl:param name="GOVUK-FOOTER-LICENCE" select="''"/>
   <xsl:param name="GOVUK-PRINT" select="'no'"/>
@@ -212,6 +213,7 @@ element-level typography.
     <xsl:call-template name="govuk-favicon-link">
       <xsl:with-param name="prefix" select="$govuk-root"/>
       <xsl:with-param name="favicon" select="$GOVUK-FAVICON"/>
+      <xsl:with-param name="touch-icon" select="$GOVUK-TOUCH-ICON"/>
     </xsl:call-template>
     <link rel="stylesheet"
           href="{concat($govuk-root, 'govuk/', $govuk-frontend-css)}"/>

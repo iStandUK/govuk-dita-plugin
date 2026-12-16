@@ -50,6 +50,11 @@ map transformation with the plugin's values.
   <xsl:param name="GOVUK-FEEDBACK-URL" select="''"/>
   <xsl:param name="GOVUK-SERVICE-URL" select="''"/>
   <xsl:param name="GOVUK-FAVICON" select="''"/>
+  <xsl:param name="GOVUK-TOUCH-ICON" select="''"/>
+  <!-- A picture for the home page (#270), by its file name in govuk/; an empty
+       text alternative marks it as decorative -->
+  <xsl:param name="GOVUK-COVER-IMAGE" select="''"/>
+  <xsl:param name="GOVUK-COVER-IMAGE-ALT" select="''"/>
   <xsl:param name="GOVUK-FOOTER-LINKS" select="''"/>
   <xsl:param name="GOVUK-FOOTER-LICENCE" select="''"/>
   <!-- The books the map holds (#178): govuk-books.xml from books.xsl, when
@@ -430,6 +435,7 @@ map transformation with the plugin's values.
   <xsl:template name="generateCssLinks">
     <xsl:call-template name="govuk-favicon-link">
       <xsl:with-param name="favicon" select="$GOVUK-FAVICON"/>
+      <xsl:with-param name="touch-icon" select="$GOVUK-TOUCH-ICON"/>
     </xsl:call-template>
     <link rel="stylesheet"
           href="{concat('govuk/', if ($GOVUK-BRANDING = 'nhs')
@@ -655,7 +661,8 @@ map transformation with the plugin's values.
           <xsl:with-param name="phase" select="$GOVUK-PHASE"/>
           <xsl:with-param name="feedback" select="$GOVUK-FEEDBACK-URL"/>
         </xsl:call-template>
-        <main class="govuk-main-wrapper" id="main-content">
+        <!-- app-cover tells the home page from every other, for a publisher's stylesheet (#270) -->
+        <main class="govuk-main-wrapper app-cover" id="main-content">
           <div class="govuk-grid-row">
             <div class="govuk-grid-column-two-thirds">
               <h1 class="govuk-heading-xl">
@@ -831,6 +838,13 @@ map transformation with the plugin's values.
                 </xsl:otherwise>
               </xsl:choose>
             </div>
+            <xsl:if test="normalize-space($GOVUK-COVER-IMAGE)">
+              <div class="govuk-grid-column-one-third app-cover-image">
+                <img class="app-cover-image__img"
+                     src="govuk/{encode-for-uri(normalize-space($GOVUK-COVER-IMAGE))}"
+                     alt="{normalize-space($GOVUK-COVER-IMAGE-ALT)}"/>
+              </div>
+            </xsl:if>
           </div>
         </main>
       </div>

@@ -741,11 +741,31 @@ div.app-content-stripped {
 .app-embed .govuk-phase-banner,
 .app-embed .app-sidebar,
 .app-embed .govuk-pagination,
-.app-embed .govuk-footer {
+.app-embed .govuk-footer,
+.app-embed .app-cover-image {
   display: none;
 }
 
 .app-embed .govuk-grid-column-two-thirds {
   float: none;
   width: 100%;
+}
+
+/* ===== Cover picture (#270) =====
+ * govuk.cover.image, in the third the home page leaves beside its contents.
+ * On a narrow screen there is no third, and the picture is left out. */
+.app-cover-image {
+  display: none;
+}
+
+@media (min-width: 40.0625em) {
+  .app-cover-image {
+    display: block;
+  }
+}
+
+.app-cover-image__img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }

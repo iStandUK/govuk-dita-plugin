@@ -360,10 +360,15 @@ jobs:
       - name: Build FR-T3 furniture params (service URL, favicon, footer links/licence)
         run: |
           printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#1d70b8"/></svg>' > favicon.svg
+          # a one-pixel PNG, with a space in its name, which the link must encode
+          printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' | base64 -d > "touch icon.png"
           tools/ci/dita --input docs/manual/manual.ditamap \
             --format govuk --output out/manual-frt3 \
             -Dgovuk.service.url=https://example.gov.uk \
             -Dgovuk.favicon="$PWD/favicon.svg" \
+            -Dgovuk.touch-icon="$PWD/touch icon.png" \
+            -Dgovuk.cover.image="$PWD/favicon.svg" \
+            "-Dgovuk.cover.image.alt=Example mark" \
             "-Dgovuk.footer.links=Privacy|https://example.gov.uk/privacy;Contact|https://example.gov.uk/contact" \
             "-Dgovuk.footer.licence=© 2026 Example Service"
 
@@ -2322,6 +2327,15 @@ jobs:
           grep -q '<link rel="icon" href="govuk/favicon.svg" type="image/svg+xml">' out/manual-frt3/index.html
           grep -q '<link rel="icon" href="../govuk/favicon.svg"' out/manual-frt3/topics/introduction.html
           test -f out/manual-frt3/govuk/favicon.svg
+          # the home-screen icon on every kind of page, and the cover picture once, on the cover (#270)
+          grep -qF '<link rel="apple-touch-icon" href="govuk/touch%20icon.png">' out/manual-frt3/index.html
+          grep -qF '<link rel="apple-touch-icon" href="govuk/touch%20icon.png">' out/manual-frt3/glossary.html
+          grep -qF '<link rel="apple-touch-icon" href="../govuk/touch%20icon.png">' out/manual-frt3/topics/introduction.html
+          test -f "out/manual-frt3/govuk/touch icon.png"
+          grep -qF 'src="govuk/favicon.svg" alt="Example mark"' out/manual-frt3/index.html
+          grep -q '<main class="govuk-main-wrapper app-cover"' out/manual-frt3/index.html
+          absent -q 'app-cover' out/manual-frt3/glossary.html out/manual-frt3/search.html out/manual-frt3/topics/introduction.html
+          absent -q 'apple-touch-icon\|app-cover-image' out/manual/index.html out/manual/topics/introduction.html
           grep -q 'href="https://example.gov.uk/privacy">Privacy</a>' out/manual-frt3/topics/introduction.html
           grep -q 'href="https://example.gov.uk/contact">Contact</a>' out/manual-frt3/glossary.html
           grep -q 'licence-description">© 2026 Example Service' out/manual-frt3/topics/introduction.html
