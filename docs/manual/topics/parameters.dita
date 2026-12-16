@@ -70,6 +70,30 @@
                 ships no favicon.</entry>
             </row>
             <row>
+              <entry><codeph>govuk.touch-icon</codeph></entry>
+              <entry>a file; empty by default</entry>
+              <entry>The full path to a PNG, 180 by 180 pixels, that iPhone and iPad use for
+                a home-screen bookmark. It is copied into the output and linked from every page as
+                <codeph>apple-touch-icon</codeph>. It shares a folder with the favicon, so
+                give the two different file names. Empty links none.</entry>
+            </row>
+            <row>
+              <entry><codeph>govuk.cover.image</codeph></entry>
+              <entry>a file; empty by default</entry>
+              <entry>The full path to a picture for the home page, such as a logo, shown
+                beside the title and contents. It is left out on narrow screens, in the embedded view and in the
+                print document. A publisher's stylesheet can tell the home page from any
+                other by the <codeph>app-cover</codeph> class on its <codeph>main</codeph>
+                element, which is there with or without a picture.</entry>
+            </row>
+            <row>
+              <entry><codeph>govuk.cover.image.alt</codeph></entry>
+              <entry>text; empty by default</entry>
+              <entry>The text alternative for <codeph>govuk.cover.image</codeph>. Empty marks
+                the picture as decorative, so screen readers skip it. Give a text if the
+                picture says something the page does not, such as the name in a logo.</entry>
+            </row>
+            <row>
               <entry><codeph>govuk.css.assets</codeph></entry>
               <entry>a folder; empty by default</entry>
               <entry>A folder of files the <codeph>args.css</codeph> stylesheet refers to with

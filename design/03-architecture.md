@@ -218,6 +218,8 @@ Status as of v0.1.0: ✅ implemented · ⬜ planned (each arrives with its featu
 | `govuk.footer.links` | `label\|url;label\|url` | Extra footer links | ✅ (#49) |
 | `govuk.footer.licence` | text | Footer licence/credit line (neutral, iStandUK, NHS; official keeps the OGL) | ✅ (#49) |
 | `govuk.favicon` | path | Favicon copied into the output and linked from every page | ✅ (#49) |
+| `govuk.touch-icon` | path | `apple-touch-icon` for a home-screen bookmark, linked from every page | ✅ (#270) |
+| `govuk.cover.image`, `govuk.cover.image.alt` | path, text | Picture beside the home page's contents; empty alt is decorative. The cover's `main` carries `app-cover` | ✅ (#270) |
 | `args.css`, `args.cssroot`, `args.copycss` | inherited | Publisher CSS appended last (FR-T4) | ✅ |
 
 ## Search architecture

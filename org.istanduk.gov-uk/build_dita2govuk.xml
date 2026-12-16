@@ -126,6 +126,9 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
     <!-- Publisher favicon (FR-T3): the basename is passed to the XSLT for the
          head link; the file itself is copied by govuk.copy-assets. -->
     <basename property="govuk.favicon.name" file="${govuk.favicon}" if:set="govuk.favicon"/>
+    <!-- The same for the home-screen icon and the cover picture (#270) -->
+    <basename property="govuk.touch-icon.name" file="${govuk.touch-icon}" if:set="govuk.touch-icon"/>
+    <basename property="govuk.cover.image.name" file="${govuk.cover.image}" if:set="govuk.cover.image"/>
     <!-- Files the publisher's stylesheet refers to (#197): none unless a
          folder is named; copied by govuk.copy-assets -->
     <property name="govuk.css.assets" value=""/>
@@ -787,6 +790,9 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
       <param name="GOVUK-FEEDBACK-URL" expression="${govuk.feedback.url}" if:set="govuk.feedback.url"/>
       <param name="GOVUK-SERVICE-URL" expression="${govuk.service.url}" if:set="govuk.service.url"/>
       <param name="GOVUK-FAVICON" expression="${govuk.favicon.name}" if:set="govuk.favicon"/>
+      <param name="GOVUK-TOUCH-ICON" expression="${govuk.touch-icon.name}" if:set="govuk.touch-icon"/>
+      <param name="GOVUK-COVER-IMAGE" expression="${govuk.cover.image.name}" if:set="govuk.cover.image"/>
+      <param name="GOVUK-COVER-IMAGE-ALT" expression="${govuk.cover.image.alt}" if:set="govuk.cover.image.alt"/>
       <param name="GOVUK-FOOTER-LINKS" expression="${govuk.footer.links}" if:set="govuk.footer.links"/>
       <param name="GOVUK-FOOTER-LICENCE" expression="${govuk.footer.licence}" if:set="govuk.footer.licence"/>
       <param name="GOVUK-PRINT" expression="${govuk.print}"/>
@@ -848,6 +854,7 @@ Sitemap: ${govuk.site.url.slash}sitemap.xml
         <param name="GOVUK-FOOTER-LICENCE" expression="${govuk.footer.licence}" if:set="govuk.footer.licence"/>
         <param name="GOVUK-SITE-URL" expression="${govuk.site.url}" if:set="govuk.site.url.set"/>
         <param name="GOVUK-FAVICON" expression="${govuk.favicon.name}" if:set="govuk.favicon"/>
+        <param name="GOVUK-TOUCH-ICON" expression="${govuk.touch-icon.name}" if:set="govuk.touch-icon"/>
         <param name="GOVUK-SVG-INLINE" expression="${govuk.svg.inline}"/>
         <param name="GOVUK-PRINT" expression="${govuk.print}"/>
         <param name="GOVUK-PRINT-MAX-TOPICS" expression="${govuk.print.max-topics}"/>
@@ -881,6 +888,7 @@ Sitemap: ${govuk.site.url.slash}sitemap.xml
       <param name="GOVUK-FOOTER-LICENCE" expression="${govuk.footer.licence}" if:set="govuk.footer.licence"/>
       <param name="GOVUK-SITE-URL" expression="${govuk.site.url}" if:set="govuk.site.url.set"/>
       <param name="GOVUK-FAVICON" expression="${govuk.favicon.name}" if:set="govuk.favicon"/>
+      <param name="GOVUK-TOUCH-ICON" expression="${govuk.touch-icon.name}" if:set="govuk.touch-icon"/>
       <param name="GOVUK-SVG-INLINE" expression="${govuk.svg.inline}"/>
       <param name="GOVUK-PRINT" expression="${govuk.print}"/>
       <param name="GOVUK-PRINT-MAX-TOPICS" expression="${govuk.print.max-topics}"/>
@@ -1044,6 +1052,10 @@ Sitemap: ${govuk.site.url.slash}sitemap.xml
     </copy>
     <!-- Publisher favicon (FR-T3): copied next to the CSS, linked by its basename -->
     <copy file="${govuk.favicon}" todir="${dita.output.dir}/govuk" if:set="govuk.favicon"/>
+    <!-- Home-screen icon and cover picture (#270): overwritten, so that a
+         rebuild into the same folder takes a changed choice of file -->
+    <copy file="${govuk.touch-icon}" todir="${dita.output.dir}/govuk" overwrite="true" if:set="govuk.touch-icon"/>
+    <copy file="${govuk.cover.image}" todir="${dita.output.dir}/govuk" overwrite="true" if:set="govuk.cover.image"/>
     <!-- Files the publisher's stylesheet refers to with url(), such as fonts
          and images (#197): copied with their folders to where DITA-OT copies
          args.css (args.csspath, or the site root), so they resolve as written.
