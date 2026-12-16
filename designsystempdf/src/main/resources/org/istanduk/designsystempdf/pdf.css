@@ -119,6 +119,17 @@
   line-height: 24px;
 }
 
+/* The Design System hides a notice's label (Warning, Important, Caution) from
+   the eye with a box one pixel square that clips its contents, and keeps it for
+   assistive technology, with the text on one line (white-space: nowrap). The
+   engine clipped that box until Open HTML to PDF 1.2.0, which keeps a nowrap line
+   whole across elements; the label then runs out of the box and is drawn over
+   the notice. A paper page has nobody to hide it from and the PDF has never
+   carried it, so it is left out. */
+.govuk-visually-hidden {
+  display: none;
+}
+
 /* The Design System paints the page canvas for the screen; paper is white */
 html,
 body,
