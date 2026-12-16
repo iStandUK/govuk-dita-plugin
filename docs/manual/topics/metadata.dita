@@ -97,8 +97,10 @@
               <entry><codeph>link rel="canonical"</codeph>, <codeph>og:url</codeph>,
                 <codeph>link rel="prev"</codeph> and <codeph>"next"</codeph></entry>
               <entry>The page's address, and its neighbours' in reading order, under
-                <codeph>govuk.site.url</codeph>. Without it they are left out, since the
-                plugin has no other way to know the site's address.</entry>
+                <codeph>govuk.site.url</codeph>, ending in <codeph>.html</codeph> unless
+                <codeph>govuk.site.extensionless=yes</codeph> (see
+                <xref href="#metadata/extensionless" format="dita"/>). Without the URL they are
+                left out, since the plugin has no other way to know the site's address.</entry>
             </row>
             <row>
               <entry><codeph>og:image</codeph></entry>
@@ -647,6 +649,43 @@
         relationship. Publish that as a file of its own, declare it as a distribution of the
         catalogue record: the relationships the vocabulary files name are defined there.</p>
     </section>
+    <section id="extensionless">
+      <title>Addresses without the extension: govuk.site.extensionless</title>
+      <p><indexterm>extensionless addresses</indexterm><indexterm>clean URLs</indexterm>Many
+        static hosts serve a page at its address without the extension, for example
+        <filepath>/topics/install</filepath> from <filepath>topics/install.html</filepath>, and
+        redirect the address with the extension to it. For a publisher on such a host the
+        address without the extension is the page's address: the one people share and the one
+        search engines should index. The plugin writes <codeph>.html</codeph> by default, so
+        the canonical address, the one a search engine is told to index, would be one the host
+        redirects away from.</p>
+      <p>With <codeph>govuk.site.extensionless=yes</codeph> (and
+        <codeph>govuk.site.url</codeph>, without which no address is written) every absolute
+        address of a page drops the output extension, and the home page is written as the
+        site root, <codeph>https://example.org/</codeph>, not
+        <codeph>https://example.org/index</codeph>:</p>
+      <ul>
+        <li>the canonical link, <codeph>og:url</codeph>, and the previous and next links;</li>
+        <li>the addresses in the JSON-LD block, in the catalogue record
+          (<codeph>govuk.dcat</codeph>) and in the vocabularies
+          (<codeph>govuk.skos</codeph>), wherever they name a page, including the glossary
+          and each concept's page;</li>
+        <li>every address in <filepath>sitemap.xml</filepath> and
+          <filepath>llms.txt</filepath>.</li>
+      </ul>
+      <p>Nothing else changes. The files keep their names, and the links between pages,
+        including the visible previous and next links, still end in <codeph>.html</codeph>, so
+        the site still works from a file system, in a preview and on a host that serves no
+        clean addresses. A file that is not a page, such as a vocabulary or an image, keeps its
+        name in its address. The print document carries none of these addresses.</p>
+      <note type="warning">The default is <codeph>no</codeph> because the setting is wrong on
+        a host that does not serve extensionless addresses: every canonical address would then
+        be one that does not exist. Check first by asking the host for a published page
+        without its extension, for example <codeph>curl -I
+        https://example.org/topics/install</codeph>: the answer should be
+        <codeph>200</codeph>, and the address with the extension should answer with a
+        redirect to it.</note>
+    </section>
     <section>
       <title>Checking</title>
       <p>A page the metadata tables require a value for, and that has none, is reported once
@@ -658,7 +697,10 @@
         belongs to, from <codeph>DITA_HOME</codeph>, or from the toolkit named with
         <codeph>--dita-dir</codeph>; <codeph>--tables</codeph> names the plugin's
         <filepath>resource/metadata</filepath> folder directly. When it cannot find them it
-        says where it looked and exits with status 2.</p>
+        says where it looked and exits with status 2. For a site built with
+        <codeph>govuk.site.extensionless=yes</codeph>, give it
+        <codeph>--extensionless</codeph>, so that it expects each page's address without the
+        extension.</p>
     </section>
     <section id="llms-txt">
       <title>An index for language models: llms.txt</title>

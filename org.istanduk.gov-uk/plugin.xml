@@ -113,6 +113,12 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
     <param name="govuk.site.url"
            desc="The published base URL of the site (for example https://example.org/manual/). Needed for sitemap.xml and llms.txt, whose entries must be absolute, and given on the print document's cover as where the current version is; the plugin has no other way to know its own address."
            type="string"/>
+    <param name="govuk.site.extensionless"
+           desc="Write each page's address without the output extension, for a host that serves a page at its address without it (for example /topics/install for topics/install.html) and redirects the address with it. 'no' (default) writes .html. 'yes' drops the extension from every absolute page address the plugin writes: the canonical link and og:url, the previous and next links, the addresses in JSON-LD, DCAT and SKOS, the sitemap and llms.txt, and writes the home page as the site root. File names and the relative links between pages do not change, so the site still works from a file system or a host without clean URLs; on such a host every canonical would be an address that does not exist, so check with curl -I on a page without its extension first. Needs govuk.site.url, as the addresses are written only with it."
+           type="enum">
+      <val default="true">no</val>
+      <val>yes</val>
+    </param>
     <param name="govuk.sitemap"
            desc="Write sitemap.xml (and a robots.txt pointing at it, unless one exists) from the map's navigable pages. 'auto' (default) writes it when govuk.site.url is set; 'yes' requires the URL; 'no' never writes it. The search page and the print document are excluded."
            type="enum">

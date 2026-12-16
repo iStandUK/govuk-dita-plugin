@@ -204,6 +204,7 @@ Status as of v0.1.0: ✅ implemented · ⬜ planned (each arrives with its featu
 | `govuk.content.policy` | `warn` (default) \| `strip` | #81 — render as authored, or replace with a placeholder | ✅ (#77) |
 | `govuk.csp` | `no` (default) \| `meta` \| policy | #82 — Content-Security-Policy meta; conflicts warned (`GOVK007W`) | ✅ (#77) |
 | `govuk.site.url` | URL | #60 — published base URL for `sitemap.xml` and `llms.txt` | ✅ (#77) |
+| `govuk.site.extensionless` | `no` (default) \| `yes` | #212, D-33 — page addresses without the output extension (canonical, `og:url`, prev/next, JSON-LD, DCAT, SKOS, `sitemap.xml`, `llms.txt`), the home page as the site root; files and relative links unchanged; needs `govuk.site.url` | ✅ |
 | `govuk.sitemap` | `auto` (default) \| `yes` \| `no` | #60 — `sitemap.xml` + `robots.txt`; search page and print document excluded | ✅ (#77) |
 | `govuk.llms` | `auto` (default) \| `yes` \| `no` | #118, D-30 — `llms.txt`, an index for language models: the sitemap's pages with their short descriptions, absolute links | ✅ |
 | `govuk.metadata` | `basic` (default) \| `full` \| `no` | #99, #100, #101, #122, D-26 — page-head metadata from the harvest: `basic` links, Open Graph, Dublin Core; `full` adds one schema.org JSON-LD block; the print document carries none | ✅ |

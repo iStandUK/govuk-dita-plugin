@@ -137,7 +137,7 @@ its own, if it has one. #103 reuses the term records for SKOS.
   <xsl:function name="govuk:md-glossary-record" as="element(govuk:record)?">
     <xsl:param name="title" as="xs:string"/>
     <xsl:if test="$govuk-md-glossary-fits">
-      <govuk:record kind="scheme" id="{govuk:md-id('glossary.html')}">
+      <govuk:record kind="scheme" id="{govuk:md-page-id('glossary.html')}">
         <xsl:sequence select="govuk:md-p('dct:title', $title)"/>
         <govuk:rel name="hasPart">
           <xsl:sequence select="$govuk-md-glossary-entries ! govuk:md-term-record(., '')"/>
@@ -291,7 +291,7 @@ its own, if it has one. #103 reuses the term records for SKOS.
     <xsl:param name="ref" as="element()?"/>
     <xsl:sequence select="string((govuk:md-stated-iri($topic/*[contains(@class, ' topic/prolog ')])[. ne ''],
                                   (govuk:md-page-defs($ref) ! govuk:md-stated-iri(*[contains(@class, ' map/topicmeta ')]))[. ne ''],
-                                  govuk:md-id(govuk:md-ref-path($ref)))[1])"/>
+                                  govuk:md-page-id(govuk:md-ref-path($ref)))[1])"/>
   </xsl:function>
 
   <!-- The scheme map a subjectdef of the merged map came from. The merged map does not hold
@@ -371,7 +371,7 @@ its own, if it has one. #103 reuses the term records for SKOS.
     <xsl:variable name="schemes" select="govuk:md-page-schemes($topic, $ref)"/>
     <xsl:if test="exists($schemes)">
       <xsl:variable name="id" select="govuk:md-concept-id($topic, $ref)"/>
-      <xsl:variable name="page" select="govuk:md-id(govuk:md-ref-path($ref))"/>
+      <xsl:variable name="page" select="govuk:md-page-id(govuk:md-ref-path($ref))"/>
       <govuk:record kind="term">
         <xsl:if test="$id ne '' and $id ne $page">
           <xsl:attribute name="id" select="$id"/>

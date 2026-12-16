@@ -32,6 +32,7 @@ import xml.etree.ElementTree as ET
 PLUGIN = "org.istanduk.gov-uk"
 TABLES = ("resource", "metadata")
 
+ADDRESS_WITHOUT_EXTENSION = False  # set from --extensionless
 UTILITY = {"glossary.html", "index-page.html", "figurelist.html", "tablelist.html", "search.html"}
 
 
@@ -181,6 +182,15 @@ def jsonld_values(obj, key):
     return [(x.get("@id", "") if isinstance(x, dict) else str(x)) for x in (v if isinstance(v, list) else [v])]
 
 
+def address(site_url, rel):
+    """The address a page is known by: its path under the site URL, without the
+    extension for a site built with govuk.site.extensionless=yes, whose home page
+    is the site root."""
+    if ADDRESS_WITHOUT_EXTENSION:
+        rel = "" if rel == "index.html" else re.sub(r"\.html$", "", rel)
+    return site_url + rel
+
+
 def check_jsonld(rel, head, table, role, site_url):
     found = []
     objects = jsonld_objects(head, rel, found)
@@ -212,7 +222,7 @@ def check_jsonld(rel, head, table, role, site_url):
                             found.append(f"{rel}: {label} {kind.get('type')} {key} written without a site URL")
                         elif not v.startswith(site_url):
                             found.append(f"{rel}: {label} {kind.get('type')} {key} is not under the site URL: {v}")
-                        elif row.get("term") == "@id" and v != site_url + rel:
+                        elif row.get("term") == "@id" and v != address(site_url, rel):
                             found.append(f"{rel}: {label} {kind.get('type')} {key} is {v}, not this page")
                     if row.get("format") == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
                         found.append(f"{rel}: {label} {kind.get('type')} {key} is not an ISO date: {v}")
@@ -226,7 +236,7 @@ def check_jsonld(rel, head, table, role, site_url):
                 for i in items:
                     if not i.get("name") or (site_url and not str(i.get("item", "")).startswith(site_url)):
                         found.append(f"{rel}: {label} {kind.get('type')} has an item with no name or an address outside the site")
-                if items and site_url and items[-1].get("item") != site_url + rel:
+                if items and site_url and items[-1].get("item") != address(site_url, rel):
                     found.append(f"{rel}: {label} {kind.get('type')} does not end at this page")
     return found
 
@@ -261,7 +271,7 @@ def check_page(path, rel, tables, site_url):
                             found.append(f"{rel}: {label} written without a site URL")
                         elif not v.startswith(site_url):
                             found.append(f"{rel}: {label} is not under the site URL: {v}")
-                        elif row.get("term") == "@id" and v != site_url + rel:
+                        elif row.get("term") == "@id" and v != address(site_url, rel):
                             found.append(f"{rel}: {label} is {v}, not this page")
                     if row.get("format") == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
                         found.append(f"{rel}: {label} is not an ISO date: {v}")
@@ -440,8 +450,13 @@ def main():
                              "(else DITA_HOME, else the toolkit of the dita command on the PATH)")
     parser.add_argument("--level", default="basic", help="the govuk.metadata level the sites were built with")
     parser.add_argument("--site-url", default="", help="the govuk.site.url the sites were built with")
+    parser.add_argument("--extensionless", action="store_true",
+                        help="the sites were built with govuk.site.extensionless=yes: a page's address has no "
+                             ".html, and the home page's is the site URL")
     parser.add_argument("sites", nargs="+")
     args = parser.parse_args()
+    global ADDRESS_WITHOUT_EXTENSION
+    ADDRESS_WITHOUT_EXTENSION = args.extensionless
     site_url = args.site_url
     if site_url and not site_url.endswith("/"):
         site_url += "/"

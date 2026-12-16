@@ -297,6 +297,18 @@
                 document's cover gives it as where the current version is.</entry>
             </row>
             <row>
+              <entry><codeph>govuk.site.extensionless</codeph></entry>
+              <entry><codeph>no</codeph> (default), <codeph>yes</codeph></entry>
+              <entry>Write each page's address without the output extension, for a host that
+                serves a page at its address without it and redirects the address with it. With
+                <codeph>yes</codeph>, the canonical link, <codeph>og:url</codeph>, the previous
+                and next links, the addresses in the structured data and vocabularies,
+                <filepath>sitemap.xml</filepath> and <filepath>llms.txt</filepath> all drop
+                <codeph>.html</codeph>, and the home page is the site root. File names and the
+                links between pages do not change. Needs <codeph>govuk.site.url</codeph>, which
+                is what makes the addresses be written. See <xref keyref="metadata"/>.</entry>
+            </row>
+            <row>
               <entry><codeph>govuk.sitemap</codeph></entry>
               <entry><codeph>auto</codeph> (default), <codeph>yes</codeph>,
                 <codeph>no</codeph></entry>

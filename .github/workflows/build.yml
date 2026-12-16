@@ -1322,6 +1322,52 @@ jobs:
       # The catalogue record (#102, D-24 decision 6, D-26): a publication declares its data
       # assets in the map, and govuk.dcat=yes writes them as DCAT 3, in two serialisations
       # from one graph. An independent RDF library reads both, and says they are the same.
+      # govuk.site.extensionless=yes (#212): every absolute page address loses its extension and the
+      # home page is the site root; the files and the relative links between pages are as they were
+      - name: Extensionless page addresses (#212)
+        run: |
+          set -o pipefail
+          . "$GITHUB_WORKSPACE/tools/ci/assert.sh"
+          has() { grep -qF "$2" "$1" || { echo "missing in $1: $2"; exit 1; }; }
+          dita() { tools/ci/dita --format govuk -Dgovuk.search=no "$@"; }
+          site=https://example.org/metadata
+          out=out/extensionless
+          dita --input fixtures/metadata/metadata.ditamap --output $out -Dgovuk.site.url=$site \
+            -Dgovuk.metadata=full -Dgovuk.skos=yes -Dgovuk.site.extensionless=yes > extensionless.log 2>&1
+          # the one checker, told how addresses are written: each page's own address, its neighbours'
+          # and its breadcrumb agree with its path; and it finds the same site wrong without the flag
+          python3 tools/check_metadata.py --level full --site-url $site --extensionless $out
+          if python3 tools/check_metadata.py --level full --site-url $site $out > /dev/null; then
+            echo "check_metadata accepted extensionless addresses as if they kept .html"; exit 1
+          fi
+          # the home page is the site root, a page is its path, a page's neighbour is its path
+          has $out/index.html '<link rel="canonical" href="https://example.org/metadata/">'
+          has $out/index.html '<meta property="og:url" content="https://example.org/metadata/">'
+          has $out/index.html '<link rel="next" href="https://example.org/metadata/topics/check">'
+          has $out/topics/check.html '<link rel="canonical" href="https://example.org/metadata/topics/check">'
+          has $out/topics/check.html '<meta property="og:url" content="https://example.org/metadata/topics/check">'
+          has $out/topics/check.html '<link rel="next" href="https://example.org/metadata/topics/retired">'
+          has $out/topics/check.html '"url": "https://example.org/metadata/topics/check"'
+          # the sitemap and llms.txt, the glossary page and the vocabulary built from it
+          has $out/sitemap.xml '<loc>https://example.org/metadata/</loc>'
+          has $out/sitemap.xml '<loc>https://example.org/metadata/glossary</loc>'
+          has $out/sitemap.xml '<loc>https://example.org/metadata/topics/check</loc>'
+          has $out/llms.txt '(https://example.org/metadata/topics/check)'
+          has $out/llms.txt '(https://example.org/metadata/glossary)'
+          has $out/vocab/glossary.ttl '<https://example.org/metadata/topics/term-bmi>'
+          # not one address the plugin wrote ends in .html: in a page, the sitemap, llms.txt or a vocabulary
+          absent -rEq 'https://example.org/metadata[^"<> )#]*\.html' $out
+          # the files and the links between pages keep their names, so the site still works from a file system
+          test -f $out/topics/check.html
+          has $out/topics/check.html 'rel="next" href="../topics/retired.html"'
+          has $out/topics/check.html 'href="../glossary.html"'
+          # off by default: the same build without it still writes .html
+          has out/metadata/topics/check.html '<link rel="canonical" href="https://example.org/metadata/topics/check.html">'
+          if dita --input fixtures/metadata/metadata.ditamap --output out/extensionless-bad -Dgovuk.site.extensionless=maybe > extensionless-bad.log 2>&1; then
+            echo "govuk.site.extensionless=maybe should have failed the build"; exit 1
+          fi
+          grep -qF "govuk.site.extensionless must be 'yes' or 'no'" extensionless-bad.log
+
       - name: Catalogue record (#102)
         run: |
           set -o pipefail
