@@ -8,7 +8,7 @@ static website styled with the **GOV.UK Design System**.
 change to what the plugin writes. It refreshes the vendored NHS stylesheet (Sass 1.106.1) and the
 DesignSystemPDF libraries behind the manual's PDF, and puts the released manual online at
 <https://istanduk.github.io/govuk-dita-plugin/>.
-[v1.4.0]((https://github.com/iStandUK/govuk-dita-plugin/releases/tag/v1.4.0) writes **structured data**
+[v1.4.0](https://github.com/iStandUK/govuk-dita-plugin/releases/tag/v1.4.0) writes **structured data**
 from the same DITA, each opt-in: `govuk.metadata=full` adds schema.org JSON-LD to every page
 (`WebSite`, `TechArticle`, `BreadcrumbList`, a task's `HowTo`, a glossary's `DefinedTermSet`, a
 declared dataset's `Dataset`); `govuk.dcat` writes a DCAT 3 catalogue record with ADMS typing of the
