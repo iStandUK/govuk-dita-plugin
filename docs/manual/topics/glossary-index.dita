@@ -44,6 +44,10 @@
         <codeph>@id</codeph>, otherwise to its topic. The Figures and Tables links then join
         the footer's support links. This manual requests both; follow those links to see the
         result.</p>
+      <p>A footer links the glossary, the index, the figures or the tables only when the build
+        writes that page. A list with nothing in it, such as a
+        <codeph>tablelist</codeph> in a book with no titled table, has neither page nor link,
+        and other maps in the same folder make no difference.</p>
     </section>
   </conbody>
 </concept>

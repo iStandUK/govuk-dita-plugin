@@ -2047,6 +2047,55 @@ jobs:
       # npm verifies against the registry's published integrity hash (#68). The
       # tagged GitHub releases stop in 2020 and predate CSP3 keywords such as
       # 'wasm-unsafe-eval' (#82); the rolling "latest" release cannot be pinned.
+      - name: Footer links only to list pages this build writes (#301)
+        run: |
+          set -o pipefail
+          . "$GITHUB_WORKSPACE/tools/ci/assert.sh"
+          has() { grep -qF "$2" "$1" || { echo "missing in $1: $2"; exit 1; }; }
+          dita() { tools/ci/dita --format govuk -Dgovuk.search=no "$@"; }
+          # two books in one folder: a plain map, and a bookmap that asks for every list, with a
+          # glossary entry, an index term and a titled figure, but no table
+          src=fixtures-301
+          mkdir -p $src
+          topic() {
+            printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+              '<!DOCTYPE topic PUBLIC "-//OASIS//DTD DITA Topic//EN" "topic.dtd">' \
+              "<topic id=\"$1\"><title>$1</title>$2</topic>" > "$src/$1.dita"
+          }
+          topic plain '<body><p>Plain text.</p></body>'
+          topic second '<body><p>More text.</p></body>'
+          topic terms '<prolog><metadata><keywords><indexterm>widgets</indexterm></keywords></metadata></prolog><body><fig id="f"><title>A figure</title><p>x</p></fig></body>'
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<!DOCTYPE glossentry PUBLIC "-//OASIS//DTD DITA Glossary Entry//EN" "glossentry.dtd">' \
+            '<glossentry id="g"><glossterm>Gadget</glossterm><glossdef>A thing.</glossdef></glossentry>' > $src/g.dita
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">' \
+            '<map><title>Plain</title><topicref href="plain.dita"/><topicref href="second.dita"/></map>' > $src/plain.ditamap
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<!DOCTYPE bookmap PUBLIC "-//OASIS//DTD DITA BookMap//EN" "bookmap.dtd">' \
+            '<bookmap><booktitle><mainbooktitle>Lists</mainbooktitle></booktitle>' \
+            '<frontmatter><booklists><toc/><figurelist/><tablelist/></booklists></frontmatter>' \
+            '<chapter href="plain.dita"/><chapter href="terms.dita"/><chapter href="g.dita"/></bookmap>' > $src/lists.ditamap
+          dita --input $src/plain.ditamap --output out/lists-none > lists-none.log 2>&1
+          dita --input $src/lists.ditamap --output out/lists-some > lists-some.log 2>&1
+          # the plain map writes no list page, and links none, though the folder holds another book's
+          for page in glossary index-page figurelist tablelist; do
+            test ! -f out/lists-none/$page.html
+            absent -rqF "$page.html\"" out/lists-none
+          done
+          # the bookmap writes and links three of them; with no titled table, neither page nor link
+          for page in glossary index-page figurelist; do
+            test -f out/lists-some/$page.html
+            has out/lists-some/plain.html "href=\"$page.html\""
+            has out/lists-some/index.html "href=\"$page.html\""
+          done
+          test ! -f out/lists-some/tablelist.html
+          absent -rqF 'tablelist.html"' out/lists-some
+          python3 tools/check_links.py out/lists-none out/lists-some
+          # a single topic has no map, so no list pages and no links to any
+          dita --input $src/plain.dita --output out/lists-single > lists-single.log 2>&1
+          absent -rqE '(glossary|index-page|figurelist|tablelist)\.html"' out/lists-single
+
       - name: Install Nu validator
         run: |
           npm install --silent --prefix "$RUNNER_TEMP/npm" vnu-jar@26.9.7

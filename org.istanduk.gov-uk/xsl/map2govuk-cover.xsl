@@ -838,8 +838,8 @@ map transformation with the plugin's values.
         <xsl:with-param name="name" select="$govuk-masthead-name"/>
         <xsl:with-param name="glossary" select="if (exists($govuk-gloss)) then 'yes' else 'no'"/>
         <xsl:with-param name="index" select="if (exists($govuk-ix)) then 'yes' else 'no'"/>
-        <xsl:with-param name="figurelist" select="if ($govuk-wants-figurelist) then 'yes' else 'no'"/>
-        <xsl:with-param name="tablelist" select="if ($govuk-wants-tablelist) then 'yes' else 'no'"/>
+        <xsl:with-param name="figurelist" select="if (exists($govuk-figs)) then 'yes' else 'no'"/>
+        <xsl:with-param name="tablelist" select="if (exists($govuk-tables)) then 'yes' else 'no'"/>
         <xsl:with-param name="branding" select="$GOVUK-BRANDING"/>
         <xsl:with-param name="footer-links" select="$GOVUK-FOOTER-LINKS"/>
         <xsl:with-param name="footer-licence" select="$GOVUK-FOOTER-LICENCE"/>
@@ -960,8 +960,8 @@ map transformation with the plugin's values.
             <xsl:with-param name="name" select="$govuk-masthead-name"/>
             <xsl:with-param name="glossary" select="if (exists($govuk-gloss)) then 'yes' else 'no'"/>
             <xsl:with-param name="index" select="if (exists($govuk-ix)) then 'yes' else 'no'"/>
-            <xsl:with-param name="figurelist" select="if ($govuk-wants-figurelist) then 'yes' else 'no'"/>
-            <xsl:with-param name="tablelist" select="if ($govuk-wants-tablelist) then 'yes' else 'no'"/>
+            <xsl:with-param name="figurelist" select="if (exists($govuk-figs)) then 'yes' else 'no'"/>
+            <xsl:with-param name="tablelist" select="if (exists($govuk-tables)) then 'yes' else 'no'"/>
             <xsl:with-param name="branding" select="$GOVUK-BRANDING"/>
             <xsl:with-param name="footer-links" select="$GOVUK-FOOTER-LINKS"/>
             <xsl:with-param name="footer-licence" select="$GOVUK-FOOTER-LICENCE"/>
