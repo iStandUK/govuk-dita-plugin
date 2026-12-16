@@ -216,34 +216,6 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
     </loadresource>
     <property name="govuk.input.file" value="${args.input}"/>
     <dirname property="govuk.input.dir" file="${govuk.input.file}"/>
-    <resourcecount property="govuk.glossary.count">
-      <fileset dir="${govuk.input.dir}" includes="**/*.dita,**/*.xml">
-        <contains text="glossentry"/>
-      </fileset>
-    </resourcecount>
-    <resourcecount property="govuk.index.count">
-      <fileset dir="${govuk.input.dir}" includes="**/*.dita,**/*.xml">
-        <contains text="&lt;indexterm"/>
-      </fileset>
-    </resourcecount>
-    <condition property="govuk.glossary.present" value="yes" else="no">
-      <not><equals arg1="${govuk.glossary.count}" arg2="0"/></not>
-    </condition>
-    <condition property="govuk.index.present" value="yes" else="no">
-      <not><equals arg1="${govuk.index.count}" arg2="0"/></not>
-    </condition>
-    <resourcecount property="govuk.figurelist.count">
-      <fileset dir="${govuk.input.dir}" includes="**/*.ditamap"><contains text="&lt;figurelist"/></fileset>
-    </resourcecount>
-    <resourcecount property="govuk.tablelist.count">
-      <fileset dir="${govuk.input.dir}" includes="**/*.ditamap"><contains text="&lt;tablelist"/></fileset>
-    </resourcecount>
-    <condition property="govuk.figurelist.present" value="yes" else="no">
-      <not><equals arg1="${govuk.figurelist.count}" arg2="0"/></not>
-    </condition>
-    <condition property="govuk.tablelist.present" value="yes" else="no">
-      <not><equals arg1="${govuk.tablelist.count}" arg2="0"/></not>
-    </condition>
     <!-- Print stylesheet and print document (FR-P1/FR-P2, D-20, #63) -->
     <property name="govuk.print" value="no"/>
     <fail message="govuk.print must be 'yes' or 'no', was: ${govuk.print}">
@@ -748,7 +720,19 @@ Copyright 2026 iStandUK. Licensed under the Apache License, Version 2.0.
   <!-- govuk.pdf comes before the search index: it finishes the pages (the
        PDF link, #146), and the indexer should read finished pages -->
   <target name="dita2govuk"
-          depends="dita2govuk.init, dita2html5, govuk.books, govuk.cover, govuk.print, govuk.copy-assets, govuk.pdf, govuk.books.finish, govuk.search-index"/>
+          depends="dita2govuk.init, html5.init, build-init, preprocess2, govuk.pages-present, dita2html5, govuk.books, govuk.cover, govuk.print, govuk.copy-assets, govuk.pdf, govuk.books.finish, govuk.search-index"/>
+
+  <!-- Which utility pages this build will write (#301), asked of the resolved
+       map before the topics are rendered, so their footers link only those.
+       A build without a map writes none, and the footer's default is none. -->
+  <target name="govuk.pages-present" unless="noMap"
+          description="Work out which of the glossary, index and list pages this build writes">
+    <xslt in="${dita.temp.dir}/${user.input.file}" out="${dita.temp.dir}/govuk-pages.properties" force="true"
+          style="${dita.plugin.org.istanduk.gov-uk.dir}/xsl/pages-present.xsl">
+      <xmlcatalog refid="dita.catalog"/>
+    </xslt>
+    <loadproperties srcFile="${dita.temp.dir}/govuk-pages.properties"/>
+  </target>
 
   <!-- Several books from one map (#178): books.xsl finds them in the merged
        map and, when there are any, writes beside it a bookmap of each book,
