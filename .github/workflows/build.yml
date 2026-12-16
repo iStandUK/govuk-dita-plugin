@@ -184,6 +184,50 @@ jobs:
           cache: npm
           cache-dependency-path: tools/a11y/package.json
 
+      # The checks that need no build output, only the files in the tree. Each takes
+      # seconds, so a change that breaks one fails here and not after the ten minutes
+      # of builds (#219). The rule of each is the same as when it ran later.
+      - name: The plugin's message and manifest files are ASCII (#199)
+        run: |
+          # Integration merges these into files it writes in the JVM's default
+          # charset and reads back as UTF-8; before Java 18 that is Windows-1252
+          # on Windows, so anything outside ASCII breaks the install (#199)
+          if LC_ALL=C.UTF-8 grep -nP '[^\x00-\x7F]' org.istanduk.gov-uk/messages.xml org.istanduk.gov-uk/plugin.xml; then
+            echo "::error::messages.xml and plugin.xml must be ASCII (#199)"; exit 1
+          fi
+
+      - name: The manual documents every message (#87)
+        run: |
+          # shellcheck disable=SC2013 # message ids are single words
+          for code in $(grep -o 'id="GOVK[0-9]*[IWEF]"' org.istanduk.gov-uk/messages.xml | cut -d'"' -f2); do
+            grep -q "$code" docs/manual/topics/messages.dita || { echo "$code is not in the manual's build-messages topic"; exit 1; }
+          done
+
+      # The stock govuk-frontend files are vendored (#70): they must be byte-for-byte
+      # the files in the GitHub release named in VERSION.txt, and that release zip
+      # must match its recorded checksum. tools/branding/upgrade.sh makes an uplift:
+      # VERSION.txt, the four files, the brand recompiles and GOVUK_FRONTEND_SHA256 above.
+      - name: Vendored govuk-frontend matches its release
+        run: |
+          v=$(tr -d '[:space:]' < org.istanduk.gov-uk/resource/govuk-frontend/VERSION.txt)
+          curl -sSL -o gf-release.zip "https://github.com/alphagov/govuk-frontend/releases/download/v${v}/release-v${v}.zip"
+          echo "${GOVUK_FRONTEND_SHA256}  gf-release.zip" | sha256sum -c -
+          unzip -q gf-release.zip -d gf-release
+          for f in govuk-frontend-${v}.min.css govuk-frontend-${v}.min.js govuk-frontend-${v}.min.css.map govuk-frontend-${v}.min.js.map; do
+            cmp "gf-release/$f" "org.istanduk.gov-uk/resource/govuk-frontend/$f" || { echo "vendored $f differs from release v${v}"; exit 1; }
+          done
+          echo "vendored govuk-frontend ${v} matches its release"
+
+      - name: Branding CSS is current
+        run: |
+          (cd tools/branding && npm ci && npm run build)
+          if [ -n "$(git status --porcelain -- org.istanduk.gov-uk/resource/govuk-frontend)" ]; then
+            echo "Vendored brand CSS is stale — run 'npm run build' in tools/branding and commit:"
+            git --no-pager diff -- org.istanduk.gov-uk/resource/govuk-frontend | head -40
+            exit 1
+          fi
+          echo "vendored brand CSS matches its Sass source"
+
       - name: Cache DITA-OT
         id: cache-dita-ot
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -201,12 +245,6 @@ jobs:
 
       - name: Install plugin
         run: |
-          # Integration merges these into files it writes in the JVM's default
-          # charset and reads back as UTF-8; before Java 18 that is Windows-1252
-          # on Windows, so anything outside ASCII breaks the install (#199)
-          if LC_ALL=C.UTF-8 grep -nP '[^\x00-\x7F]' org.istanduk.gov-uk/messages.xml org.istanduk.gov-uk/plugin.xml; then
-            echo "::error::messages.xml and plugin.xml must be ASCII (#199)"; exit 1
-          fi
           (cd org.istanduk.gov-uk && zip -qr ../org.istanduk.gov-uk.zip .)
           # The cached DITA-OT may hold the plugin from an earlier run
           "dita-ot-${DITA_OT_VERSION}/bin/dita" uninstall org.istanduk.gov-uk || true
@@ -1050,12 +1088,8 @@ jobs:
           snippet=$(grep -o '<script>[^<]*</script>' out/manual-csp/topics/install.html | head -1 | sed 's/^<script>//; s/<\/script>$//')
           hash=$(printf '%s' "$snippet" | openssl dgst -sha256 -binary | base64)
           grep -q "'sha256-$hash'" out/manual-csp/topics/install.html || { echo "CSP hash does not match the inline snippet"; exit 1; }
-          # #87: the manual documents every message the plugin can emit, and the security
-          # and build-messages topics are built and linked
-          # shellcheck disable=SC2013 # message ids are single words
-          for code in $(grep -o 'id="GOVK[0-9]*[IWEF]"' org.istanduk.gov-uk/messages.xml | cut -d'"' -f2); do
-            grep -q "$code" docs/manual/topics/messages.dita || { echo "$code is not in the manual's build-messages topic"; exit 1; }
-          done
+          # #87: the security and build-messages topics are built and linked (that the
+          # manual documents every message is checked at the start of the job)
           test -f out/manual/topics/security.html
           test -f out/manual/topics/messages.html
           grep -q "sha256-GUQ5ad8JK5KmEWmROf3LZd9ge94daqNvd8xy9YS1iDw=" out/manual/topics/security.html
@@ -1962,31 +1996,6 @@ jobs:
           # English is as it was: the accordion is given its text the same way
           has out/manual-accordion/index.html 'data-i18n.show-all-sections="Show all sections"'
           has out/manual/topics/install.html 'aria-label="Pagination"'
-
-      - name: Branding CSS is current
-        run: |
-          (cd tools/branding && npm ci && npm run build)
-          if [ -n "$(git status --porcelain -- org.istanduk.gov-uk/resource/govuk-frontend)" ]; then
-            echo "Vendored brand CSS is stale — run 'npm run build' in tools/branding and commit:"
-            git --no-pager diff -- org.istanduk.gov-uk/resource/govuk-frontend | head -40
-            exit 1
-          fi
-          echo "vendored brand CSS matches its Sass source"
-
-      # The stock govuk-frontend files are vendored (#70): they must be byte-for-byte
-      # the files in the GitHub release named in VERSION.txt, and that release zip
-      # must match its recorded checksum. tools/branding/upgrade.sh makes an uplift:
-      # VERSION.txt, the four files, the brand recompiles and GOVUK_FRONTEND_SHA256 above.
-      - name: Vendored govuk-frontend matches its release
-        run: |
-          v=$(tr -d '[:space:]' < org.istanduk.gov-uk/resource/govuk-frontend/VERSION.txt)
-          curl -sSL -o gf-release.zip "https://github.com/alphagov/govuk-frontend/releases/download/v${v}/release-v${v}.zip"
-          echo "${GOVUK_FRONTEND_SHA256}  gf-release.zip" | sha256sum -c -
-          unzip -q gf-release.zip -d gf-release
-          for f in govuk-frontend-${v}.min.css govuk-frontend-${v}.min.js govuk-frontend-${v}.min.css.map govuk-frontend-${v}.min.js.map; do
-            cmp "gf-release/$f" "org.istanduk.gov-uk/resource/govuk-frontend/$f" || { echo "vendored $f differs from release v${v}"; exit 1; }
-          done
-          echo "vendored govuk-frontend ${v} matches its release"
 
       # The Nu HTML checker from its npm package: an exact version whose tarball
       # npm verifies against the registry's published integrity hash (#68). The
