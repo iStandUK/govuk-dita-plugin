@@ -6,6 +6,6 @@
   "description": "axe-core accessibility checks for the generated sites (#35 / NFR-A1)",
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "playwright": "^1.65.1"
+    "playwright": "^1.66.1"
   }
 }
